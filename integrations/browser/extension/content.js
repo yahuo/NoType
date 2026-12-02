@@ -63,6 +63,20 @@ globalThis.__noTypeToggleTranslation = () => {
     return parts.join("").replace(/\s+/g, " ").trim();
   }
 
+  // A sibling of a grid/flex item becomes its own item and can land in another column
+  // (for example beside a paragraph placed with grid-column: 3 / span 8). Nest inside
+  // paragraphs that stack their children vertically so the translation follows the
+  // paragraph's placement, including after responsive layout changes.
+  function placedByParent(element) {
+    const parent = element.parentElement;
+    if (!parent || !/(^|-)(grid|flex)$/.test(getComputedStyle(parent).display)) return false;
+    const style = getComputedStyle(element);
+    if (["block", "flow-root", "list-item"].includes(style.display)) return true;
+    if (style.display === "flex") return style.flexDirection.startsWith("column");
+    return style.display === "grid" && style.gridAutoFlow.startsWith("row") &&
+      style.gridTemplateColumns.trim().split(/\s+/).length === 1;
+  }
+
   function eligibleText(element) {
     for (let parent = element; parent; parent = parent.parentElement) {
       const style = getComputedStyle(parent);
@@ -276,7 +290,7 @@ globalThis.__noTypeToggleTranslation = () => {
         for (const property of ["text-align", "direction"]) {
           item.view.host.style.setProperty(property, paragraphStyle.getPropertyValue(property), "important");
         }
-        if (item.element.matches("li,td,th")) item.element.append(item.view.host);
+        if (item.element.matches("li,td,th") || placedByParent(item.element)) item.element.append(item.view.host);
         else item.element.after(item.view.host);
       }
       item.view.text.textContent = text;
