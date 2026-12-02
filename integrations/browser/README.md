@@ -14,7 +14,7 @@ macOS 上的 Chrome / Edge 扩展。点击工具栏按钮，将页面已加载�
 
 ## 安装与使用
 
-需要 macOS、Python 3、Chrome / Edge 119 或更新版本，以及支持两个浏览器批次并发的新版 NoType。0.4.0 增加全页排队和全局两个工作槽位，需更新本地 NoType、重新加载扩展并刷新网页；已安装 0.3.3 的连接程序可以继续使用。0.4.1 增加流式刷新合并和失败段落重试，从 0.4.0 升级只需重新加载扩展并刷新网页。0.4.2 将右下角文字进度改为圆环，从 0.4.1 升级只需重新加载扩展并刷新网页。0.5.0 增加 YouTube 双语字幕，从 0.4.2 升级只需重新加载扩展并刷新网页。0.5.1 增加字幕设置页，从 0.5.0 升级只需重新加载扩展并刷新网页。0.5.2 去掉字幕中的 [Music] 等音效标记，从 0.5.1 升级只需重新加载扩展并刷新网页。0.5.3 译文字幕按中文字幕习惯处理标点，0.5.4 改为只去掉行尾标点，从 0.5.2 起升级只需重新加载扩展并刷新网页。0.5.5 改用与 macOS 菜单栏相同的波形图标，工具栏按钮随浏览器明暗主题切换，从 0.5.4 升级只需重新加载扩展。更早版本的连接程序需重新运行下方安装命令，以支持每批最多 12 条短文本。首次从 0.2.x 升级还需同意 iframe 所需的网站访问权限。
+需要 macOS、Python 3、Chrome / Edge 119 或更新版本，以及支持两个浏览器批次并发的新版 NoType。0.4.0 增加全页排队和全局两个工作槽位，需更新本地 NoType、重新加载扩展并刷新网页；已安装 0.3.3 的连接程序可以继续使用。0.4.1 增加流式刷新合并和失败段落重试，从 0.4.0 升级只需重新加载扩展并刷新网页。0.4.2 将右下角文字进度改为圆环，从 0.4.1 升级只需重新加载扩展并刷新网页。0.5.0 增加 YouTube 双语字幕，从 0.4.2 升级只需重新加载扩展并刷新网页。0.5.1 增加字幕设置页，从 0.5.0 升级只需重新加载扩展并刷新网页。0.5.2 去掉字幕中的 [Music] 等音效标记，从 0.5.1 升级只需重新加载扩展并刷新网页。0.5.3 译文字幕按中文字幕习惯处理标点，0.5.4 改为只去掉行尾标点，从 0.5.2 起升级只需重新加载扩展并刷新网页。0.5.5 改用与 macOS 菜单栏相同的波形图标，工具栏按钮随浏览器明暗主题切换，从 0.5.4 升级只需重新加载扩展。0.5.6 修复 grid / flex 排版网页中译文被放到旁边一列的问题，从 0.5.5 升级只需重新加载扩展并刷新网页。更早版本的连接程序需重新运行下方安装命令，以支持每批最多 12 条短文本。首次从 0.2.x 升级还需同意 iframe 所需的网站访问权限。
 
 1. 在仓库根目录执行 `make install`，退出旧 NoType 后启动 `/Applications/NoType.app`。确保已有的中文选词翻译可以使用。
 2. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启开发者模式，选择“加载已解压的扩展程序”，选择本目录下的 **extension** 文件夹。
@@ -65,6 +65,7 @@ macOS 上的 Chrome / Edge 扩展。点击工具栏按钮，将页面已加载�
 - 点击时识别已有段落并全部入队，包括尚未阅读的离屏段落。排队优先级依次为视口内、上下 300px 附近、其余内容；滚动、缩放或切换标签页后更新排队优先级，不打断正在执行的批次。不自动识别之后新增的 DOM 或 SPA 新内容。点击时隐藏的段落（含 opacity:0 的滚动显现内容）不进入候选队列，显现后需关闭并重新开始翻译。
 - 优先选择不包含其他段落的块。复杂容器中直接嵌入的零散文字可能被跳过；不支持 Shadow DOM、图片、PDF、视频字幕（YouTube 视频页除外）和浏览器内部页面。
 - 支持同源、跨域、嵌套 iframe，以及由网页创建的 about:blank、srcdoc、blob/data 框架；不写死任何域名。翻译开启后，新加载或导航的子框架自动加入，主页面导航则停止。整页只在主页面显示一个进度圆环（计数为主页面段落），iframe 内仅插入译文；点击主页面圆环中间的关闭按钮会移除整页译文。需要允许扩展访问框架来源；浏览器禁止注入的页面仍无法翻译。iframe 内的 Canvas/图片文字同样不属于 DOM 文本。
+- 译文通常插在原段落之后；li、td、th，以及父元素为 grid / flex 且自身纵向排列子元素的段落，译文插在段落内部末尾，跟随段落所在的网格列和响应式变化。
 - 译文跟随原段落的字体列表、字号、字重、行高、颜色和对齐方式；整段内联斜体/粗体同样保留。取消竖线、缩进和额外透明度。衬线字体列表补入 macOS 宋体（Songti SC）作为中文回退，其余中文缺字按原字体列表回退；段内局部格式暂不映射。
 - 流式译文按浏览器绘制帧合并更新，跳过未变化的文字；最终结果立即确认，不等待绘制帧。关闭、失败或收到最终结果时清理对应的待绘制内容，避免旧的流式内容重新出现。
 - 每条不超过 100 个 UTF-16 字符的短文本，每批最多 12 条（合计最多 1200 字符）；其他批次最多 4 段、总计 6000 字符；超过 6000 字符的长段单独请求，上限 12000 字符。同一标签页所有框架共享一个待译文本队列；完全相同的原文（含正在请求的原文）只请求一次，再按各框架的原始 ID 回填。已到达的文本可跨框架合批，仍遵守上述条数和字符上限；只让出一次事件循环收集消息，不增加固定等待窗口。
@@ -105,6 +106,7 @@ python3 -m http.server 18765 --bind 127.0.0.1 --directory integrations/browser
 playwright-cli -s=notype-browser open http://127.0.0.1:18765/tests/fixture.html --headed
 playwright-cli -s=notype-browser run-code --filename integrations/browser/tests/browser-check.js
 playwright-cli -s=notype-browser run-code --filename integrations/browser/tests/typography-check.js
+playwright-cli -s=notype-browser run-code --filename integrations/browser/tests/layout-check.js
 playwright-cli -s=notype-browser run-code --filename integrations/browser/tests/paragraph-check.js
 playwright-cli -s=notype-browser run-code --filename integrations/browser/tests/render-check.js
 playwright-cli -s=notype-browser close
