@@ -44,6 +44,11 @@ globalThis.__noTypeToggleTranslation = () => {
       eligibleText(element) && element.getClientRects().length > 0;
   }
 
+  function isBlock(element) {
+    const display = getComputedStyle(element).display;
+    return display !== "none" && display !== "contents" && !display.startsWith("inline");
+  }
+
   function sourceText(element) {
     // Read inline links/emphasis together; omit controls, hidden text and old translations.
     const parts = [];
@@ -53,8 +58,7 @@ globalThis.__noTypeToggleTranslation = () => {
           node.isContentEditable || !eligibleText(node)) return;
       if (node.tagName === "BR") { parts.push(" "); return; }
       // Preserve rendered block boundaries without splitting inline words such as inter<em>national</em>.
-      const display = getComputedStyle(node).display;
-      const block = display !== "contents" && !display.startsWith("inline");
+      const block = isBlock(node);
       if (block) parts.push(" ");
       node.childNodes.forEach(visit);
       if (block) parts.push(" ");
@@ -64,17 +68,35 @@ globalThis.__noTypeToggleTranslation = () => {
   }
 
   // A sibling of a grid/flex item becomes its own item and can land in another column
-  // (for example beside a paragraph placed with grid-column: 3 / span 8). Nest inside
-  // paragraphs that stack their children vertically so the translation follows the
-  // paragraph's placement, including after responsive layout changes.
-  function placedByParent(element) {
+  // (for example beside a paragraph placed with grid-column: 3 / span 8), and a sibling
+  // after a standalone link can break adjacent-sibling scripts such as TOC submenus.
+  // Nest inside elements that stack a block child vertically without modifying page styles.
+  function nestMode(element) {
+    if (element.matches("li,td,th")) return "required";
     const parent = element.parentElement;
-    if (!parent || !/(^|-)(grid|flex)$/.test(getComputedStyle(parent).display)) return false;
+    const shouldNest = element.tagName === "A" ||
+      (parent && /(^|-)(grid|flex)$/.test(getComputedStyle(parent).display));
+    if (!shouldNest) return "";
     const style = getComputedStyle(element);
-    if (["block", "flow-root", "list-item"].includes(style.display)) return true;
-    if (style.display === "flex") return style.flexDirection.startsWith("column");
-    return style.display === "grid" && style.gridAutoFlow.startsWith("row") &&
-      style.gridTemplateColumns.trim().split(/\s+/).length === 1;
+    if (["block", "flow-root", "list-item"].includes(style.display)) return "block";
+    if (style.display === "flex") {
+      if (style.flexDirection === "column") return "block";
+      if ((style.flexDirection === "row" || style.flexDirection === "row-reverse") && style.flexWrap === "wrap") {
+        return "flex-wrap";
+      }
+      return "";
+    }
+    if (style.display === "grid" && style.gridAutoFlow.startsWith("row")) return "grid";
+    return "";
+  }
+
+  function isVerticallyClipped(element, viewHost) {
+    const style = getComputedStyle(element);
+    if (style.overflowY === "visible") return false;
+    const box = element.getBoundingClientRect();
+    const limit = box.bottom - (parseFloat(style.borderBottomWidth) || 0);
+    const viewBox = viewHost.getBoundingClientRect();
+    return viewBox.height > 0 && (viewBox.bottom > limit + 1 || viewBox.top >= limit - 1);
   }
 
   function eligibleText(element) {
@@ -199,7 +221,51 @@ globalThis.__noTypeToggleTranslation = () => {
   }
 
   function run() {
-    const visible = [...document.querySelectorAll(candidates)].filter(eligible);
+    const allVisible = [...document.querySelectorAll(`${candidates},a`)].filter(eligible);
+    const baseSet = new Set();
+    const baseContainers = new Set();
+    const blockLinks = new Set();
+    for (const element of allVisible) {
+      if (element.tagName === "A") {
+        if (isBlock(element)) blockLinks.add(element);
+        continue;
+      }
+      baseSet.add(element);
+      for (let parent = element.parentElement; parent; parent = parent.parentElement) baseContainers.add(parent);
+    }
+    // Block-level links inside a container that has no other unowned text (for example a
+    // sidebar table of contents or a post feed) should translate individually instead of
+    // being merged into one container paragraph.
+    const linkContainers = new Map();
+    function isLinkContainer(element) {
+      if (linkContainers.has(element)) return linkContainers.get(element);
+      let ok = true;
+      for (const child of element.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          if (/\S/.test(child.textContent)) { ok = false; break; }
+          continue;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE || child.matches(excluded) ||
+            child.isContentEditable || !eligibleText(child)) continue;
+        if (baseSet.has(child) || baseContainers.has(child) || blockLinks.has(child)) continue;
+        if (isBlock(child) && isLinkContainer(child)) continue;
+        if (sourceText(child)) { ok = false; break; }
+      }
+      linkContainers.set(element, ok);
+      return ok;
+    }
+    function standaloneLink(link) {
+      if (!blockLinks.has(link) || baseContainers.has(link)) return false;
+      let owner = link.parentElement;
+      while (owner && !baseSet.has(owner)) owner = owner.parentElement;
+      const limit = owner && !baseContainers.has(owner) ? owner : link.parentElement;
+      for (let parent = link.parentElement; parent; parent = parent.parentElement) {
+        if (!isBlock(parent) || !isLinkContainer(parent)) return false;
+        if (parent === limit) return true;
+      }
+      return false;
+    }
+    const visible = allVisible.filter((element) => element.tagName !== "A" || standaloneLink(element));
     const containers = new Set();
     for (const element of visible) {
       for (let parent = element.parentElement; parent; parent = parent.parentElement) containers.add(parent);
@@ -290,10 +356,24 @@ globalThis.__noTypeToggleTranslation = () => {
         for (const property of ["text-align", "direction"]) {
           item.view.host.style.setProperty(property, paragraphStyle.getPropertyValue(property), "important");
         }
-        if (item.element.matches("li,td,th") || placedByParent(item.element)) item.element.append(item.view.host);
-        else item.element.after(item.view.host);
+        const mode = nestMode(item.element);
+        item.clipCheck = false;
+        if (mode) {
+          if (mode === "grid") item.view.host.style.setProperty("grid-column", "1 / -1", "important");
+          else if (mode === "flex-wrap") item.view.host.style.setProperty("flex", "0 0 100%", "important");
+          item.element.append(item.view.host);
+          item.clipCheck = mode !== "required" && paragraphStyle.overflowY !== "visible";
+        } else {
+          item.element.after(item.view.host);
+        }
       }
       item.view.text.textContent = text;
+      if (item.clipCheck && isVerticallyClipped(item.element, item.view.host)) {
+        item.view.host.style.removeProperty("grid-column");
+        item.view.host.style.removeProperty("flex");
+        item.element.after(item.view.host);
+        item.clipCheck = false;
+      }
     }
     function fail(message) {
       if (!active || stopped) return;
