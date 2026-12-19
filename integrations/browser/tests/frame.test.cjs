@@ -68,6 +68,13 @@ test('YouTube watch pages start subtitle mode; frames inside YouTube stay idle',
   const embed = harness({ top: {}, location: { ancestorOrigins: ['https://www.youtube.com', 'https://example.com'] } }); embed.command('notype.start');
   assert.equal(embed.counts().starts, 1);
 });
+test('X starts subtitle mode alone while a captioned video is on screen; otherwise it translates posts', () => {
+  let subtitles = 0;
+  const video = harness({ __noTypeXSubtitles: { applies: () => true, start() { subtitles++; } } }); video.command('notype.start');
+  assert.equal(subtitles, 1); assert.equal(video.counts().starts, 0);
+  const posts = harness({ __noTypeXSubtitles: { applies: () => false, start() { subtitles++; } } }); posts.command('notype.start');
+  assert.equal(subtitles, 1); assert.equal(posts.counts().starts, 1);
+});
 test('top frames report the browser theme and its changes; child frames stay quiet', () => {
   let change;
   const media = { matches: true, addEventListener(name, fn) { if (name === 'change') change = fn; } };

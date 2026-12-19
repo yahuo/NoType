@@ -7,8 +7,10 @@ const href = 'https://www.youtube.com/watch?v=abc';
 function load(location = new URL(href)) {
   const context = { URL, URLSearchParams, location, addEventListener() {} };
   context.globalThis = context; context.top = context;
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../extension/youtube.js'), 'utf8'), context);
-  return context.__noTypeYouTubeSubtitles;
+  for (const file of ['subtitles.js', 'youtube.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../extension', file), 'utf8'), context);
+  }
+  return { ...context.__noTypeSubtitles, ...context.__noTypeYouTubeSubtitles };
 }
 const plain = (value) => JSON.parse(JSON.stringify(value));
 test('parses json3, srv3 and srv1 timed text', () => {
