@@ -5,6 +5,9 @@
     // YouTube watch pages translate subtitles only, not the page around the player.
     const youtube = globalThis.__noTypeYouTubeSubtitles;
     if (youtube?.applies()) { youtube.start(); return; }
+    // So does X while a video with captions is on screen; otherwise its posts are translated.
+    const x = globalThis.__noTypeXSubtitles;
+    if (x?.applies()) { x.start(); return; }
     // Frames inside a YouTube page (live chat, ads) are left alone.
     const origins = globalThis.location?.ancestorOrigins;
     if (globalThis.top !== globalThis && origins?.[origins.length - 1] === "https://www.youtube.com") return;

@@ -1,6 +1,6 @@
 "use strict";
 
-// Keep in sync with settingDefaults in youtube.js, which validates what it reads.
+// Keep in sync with settingDefaults in subtitles.js, which validates what it reads.
 const defaults = { youtubeShowOriginal: true, youtubeFontScale: 100 };
 const original = document.getElementById("original");
 const scale = document.getElementById("scale");

@@ -45,7 +45,7 @@ Rust 守护进程以 systemd 用户服务运行，配合 Hyprland 快捷键和 O
 
 ### 浏览器双语翻译
 
-Chrome / Edge 扩展，点击工具栏按钮后在原文下方流式显示中文译文，支持 iframe。YouTube 视频页显示原文 + 中文双语字幕，可在设置页隐藏原文、调整字号。macOS 和 Linux 通用，见 [integrations/browser/README.md](./integrations/browser/README.md)。
+Chrome / Edge 扩展，点击工具栏按钮后在原文下方流式显示中文译文，支持 iframe。YouTube 视频页和 X 的带字幕视频显示原文 + 中文双语字幕，可在设置页隐藏原文、调整字号。macOS 和 Linux 通用，见 [integrations/browser/README.md](./integrations/browser/README.md)。
 
 ### 终端 Agent 草稿翻译
 
@@ -277,7 +277,7 @@ integrations/agent-editor  Claude Code / Codex CLI 的 external-editor 安装脚
 - [x] 语音英文翻译、选中文本英文翻译和选词中文翻译
 - [x] Neo 语音助手
 - [x] Pi、Claude Code、Codex CLI 的本地 draft 翻译 bridge
-- [x] Chrome / Edge 网页双语翻译与 YouTube 双语字幕
+- [x] Chrome / Edge 网页双语翻译与 YouTube、X 视频双语字幕
 - [x] Linux（Omarchy）版本
 - [ ] Developer ID 签名与 notarization
 - [ ] 自动更新
