@@ -1,6 +1,6 @@
 # Maintainer: yahuo <yahuoking@gmail.com>
 pkgname=notype
-pkgver=2.1.0
+pkgver=2.1.1
 pkgrel=1
 pkgdesc='Voice input and translation daemon for Omarchy'
 arch=('x86_64')
@@ -12,7 +12,7 @@ optdepends=('libsecret: keep the Doubao token in the keyring')
 # makepkg's LTO turns aws-lc-sys's C objects into bitcode that rust-lld can't link.
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/yahuo/NoType/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('0cfccb02f0bbda57aa938143d25ed31b10fc109186a2ecbeb56a3999991ecc51')
+sha256sums=('8d1e3337d238f678493d30009b3f96ee6775566904240c97284b45e4d6fe84f6')
 
 prepare() {
   export CARGO_HOME="$srcdir/cargo"
