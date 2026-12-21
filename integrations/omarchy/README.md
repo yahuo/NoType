@@ -24,6 +24,41 @@ NoType 的 Linux 版本，面向 Omarchy（Arch Linux + Hyprland 0.56 Lua 配置
 
 依赖：`rust`（`mise use -g rust@stable`）、`pipewire`（`pw-record`）、`wl-clipboard`、`hyprland`；使用豆包时建议安装 `libsecret`（`secret-tool`）。
 
+### 通过 pacman 仓库 r12a
+
+在 `/etc/pacman.conf` 末尾加入（包未签名）：
+
+```ini
+[r12a]
+SigLevel = Optional TrustAll
+Server = https://github.com/ssdev-labs/homebrew-tap/releases/download/pacman
+```
+
+安装后以桌面用户（不要 sudo）把包里的快捷键和插件链接到 `~/.config`，之后随 `omarchy update` 更新：
+
+```bash
+omarchy update
+omarchy pkg add notype
+
+mkdir -p ~/.config/notype ~/.config/omarchy/plugins
+ln -sfn /usr/share/notype/hyprland.lua ~/.config/notype/hyprland.lua
+[ -e ~/.config/notype/config.toml ] || install -m 0600 /usr/share/notype/config.example.toml ~/.config/notype/config.toml
+ln -sfn /usr/share/notype/plugin ~/.config/omarchy/plugins/notype
+systemctl --user enable --now notype.service
+```
+
+包提供 `/usr/bin/notype` 和 `/usr/lib/systemd/user/notype.service`。之前用 `install.sh` 装过时，先删掉它装的副本，否则 `~/.config/systemd/user` 中的旧服务会继续运行 `~/.local/bin/notype`：
+
+```bash
+systemctl --user disable --now notype.service
+rm -f ~/.local/bin/notype ~/.config/systemd/user/notype.service
+rm -rf ~/.config/omarchy/plugins/notype
+```
+
+然后执行上面的链接命令，再按下面的第 1、2、3 步完成配置。插件 QML 随包更新后要重启桌面壳。
+
+### 通过安装脚本
+
 ```bash
 integrations/omarchy/install.sh
 ```
@@ -89,6 +124,17 @@ secret-tool store --label='NoType Doubao' application notype account doubao.acce
 - 终端窗口按 Omarchy 的 `terminal` 标签识别（`default/hypr/apps/terminals.lua`）。`notype translate` 在终端里不读取选区；`notype selection-chinese` 用 `Ctrl+Insert` 复制终端选区。Herdr 等多路复用器自己绘制鼠标选区，终端没有可复制的内容；此时直接使用剪贴板中的文字（Herdr 默认 `copy_on_select = true`，拖选即写入剪贴板）。因此在终端里没有选中文字时，会翻译剪贴板中的已有内容。
 
 ## 卸载
+
+pacman 安装时：
+
+```bash
+systemctl --user disable --now notype.service
+omarchy plugin disable notype
+rm -f ~/.config/omarchy/plugins/notype ~/.config/notype/hyprland.lua
+omarchy pkg remove notype
+```
+
+安装脚本安装时：
 
 ```bash
 systemctl --user disable --now notype.service
