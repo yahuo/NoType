@@ -77,6 +77,8 @@ Codex 听写、AI Rewrite、翻译和 Neo 需要本机已完成 `codex login`；
 
 ### Linux（Omarchy）
 
+可从 pacman 仓库 r12a 安装 `notype`，随 `omarchy update` 更新，步骤见 [integrations/omarchy/README.md](./integrations/omarchy/README.md)。也可以从源码安装：
+
 ```bash
 git clone https://github.com/yahuo/NoType.git
 cd NoType

@@ -1,0 +1,39 @@
+# Maintainer: yahuo <yahuoking@gmail.com>
+pkgname=notype
+pkgver=2.1.0
+pkgrel=1
+pkgdesc='Voice input and translation daemon for Omarchy'
+arch=('x86_64')
+url='https://github.com/yahuo/NoType'
+license=('MIT')
+depends=('gcc-libs' 'glibc' 'hyprland' 'pipewire' 'wl-clipboard')
+makedepends=('cargo')
+optdepends=('libsecret: keep the Doubao token in the keyring')
+# makepkg's LTO turns aws-lc-sys's C objects into bitcode that rust-lld can't link.
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/yahuo/NoType/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0cfccb02f0bbda57aa938143d25ed31b10fc109186a2ecbeb56a3999991ecc51')
+
+prepare() {
+  export CARGO_HOME="$srcdir/cargo"
+  cargo fetch --locked --manifest-path "NoType-$pkgver/linux/Cargo.toml"
+}
+
+build() {
+  export CARGO_HOME="$srcdir/cargo"
+  cargo build --release --frozen --manifest-path "NoType-$pkgver/linux/Cargo.toml"
+}
+
+package() {
+  cd "NoType-$pkgver"
+  install -Dm755 linux/target/release/notype "$pkgdir/usr/bin/notype"
+  # The source unit runs the per-user copy in ~/.local/bin; the package runs /usr/bin/notype.
+  sed 's|%h/.local/bin/notype|/usr/bin/notype|' integrations/omarchy/notype.service |
+    install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user/notype.service"
+  # Each user links these into ~/.config, so updates reach them; see integrations/omarchy/README.md.
+  install -Dm644 integrations/omarchy/hyprland.lua "$pkgdir/usr/share/notype/hyprland.lua"
+  install -Dm644 integrations/omarchy/config.example.toml "$pkgdir/usr/share/notype/config.example.toml"
+  install -d "$pkgdir/usr/share/notype/plugin"
+  install -m644 integrations/omarchy/plugin/* "$pkgdir/usr/share/notype/plugin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

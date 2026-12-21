@@ -118,7 +118,17 @@ gh release create v2.1.0 \
 
 发布后重新下载附件，核对 SHA256、包内版本、签名和启动情况。构建通过或签名有效不代表已完成真人麦克风与目标应用操作验收。
 
-## 4. 更新 Homebrew Cask
+## 4. 发布 pacman 包
+
+`packaging/arch/PKGBUILD` 从 tag 源码构建 Linux 版。推送 tag 后更新其中的 `pkgver` 和源码压缩包的 `sha256sums`，提交推送，再把它作为 Release 附件，触发 [homebrew-tap](https://github.com/ssdev-labs/homebrew-tap) 构建并加入 pacman 仓库 r12a：
+
+```bash
+curl -fsSL https://github.com/yahuo/NoType/archive/refs/tags/v2.1.0.tar.gz | shasum -a 256
+gh release upload v2.1.0 packaging/arch/PKGBUILD --clobber
+gh workflow run publish-pacman.yml --repo ssdev-labs/homebrew-tap -f repo=yahuo/NoType -f tag=v2.1.0
+```
+
+## 5. 更新 Homebrew Cask
 
 公开安装入口为：
 
@@ -130,7 +140,7 @@ GitHub Release 发布并验证后，更新 [homebrew-tap 的 Casks/notype.rb](ht
 
 `livecheck` 用于检查最新 Release，不会自动修改 Cask；每次发布仍需同步版本与 SHA-256，用户才可通过 `brew upgrade --cask notype` 升级。
 
-## 5. 官网下载链接
+## 6. 官网下载链接
 
 官网不要直接把二进制托管在 Vercel 上，推荐做法是：
 
@@ -142,7 +152,7 @@ GitHub Release 发布并验证后，更新 [homebrew-tap 的 Casks/notype.rb](ht
 https://github.com/yahuo/NoType/releases/latest
 ```
 
-## 6. 如果以后要升级到正式官网分发
+## 7. 如果以后要升级到正式官网分发
 
 等你后面加入付费 Apple Developer Program 后，再补下面两步：
 
