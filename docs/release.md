@@ -32,7 +32,7 @@ open dist/NoType.app
 
 仓库已经提供了打包脚本：
 
-发布前同步 `packaging/Info.plist`、`NoType.xcodeproj/project.pbxproj` 和 `scripts/generate_xcodeproj.rb` 中的版本号与构建号。当前版本为 `2.1.0`，构建号为 `4`。Linux 版本号在 `linux/Cargo.toml` 与 `linux/Cargo.lock` 中同步。`NOTYPE_VERSION` 只影响产物文件名，不能代替包内版本更新。
+发布前同步 `packaging/Info.plist`、`NoType.xcodeproj/project.pbxproj` 和 `scripts/generate_xcodeproj.rb` 中的版本号与构建号。当前版本为 `2.1.1`，构建号为 `5`。Linux 版本号在 `linux/Cargo.toml` 与 `linux/Cargo.lock` 中同步。`NOTYPE_VERSION` 只影响产物文件名，不能代替包内版本更新。
 
 ```bash
 make package
@@ -105,15 +105,15 @@ Release 文案至少写清楚：
 
 ```bash
 git push origin master
-git tag -a v2.1.0 -m 'NoType 2.1.0'
-git push origin v2.1.0
-gh release create v2.1.0 \
-  dist/release/NoType-2.1.0-macOS.zip \
-  dist/release/NoType-2.1.0-macOS.dmg \
-  dist/release/NoType-2.1.0-browser-extension.zip \
-  dist/release/NoType-2.1.0-linux-x86_64.tar.gz \
+git tag -a v2.1.1 -m 'NoType 2.1.1'
+git push origin v2.1.1
+gh release create v2.1.1 \
+  dist/release/NoType-2.1.1-macOS.zip \
+  dist/release/NoType-2.1.1-macOS.dmg \
+  dist/release/NoType-2.1.1-browser-extension.zip \
+  dist/release/NoType-2.1.1-linux-x86_64.tar.gz \
   dist/release/SHA256SUMS.txt \
-  --verify-tag --title 'NoType 2.1.0' --notes-file /path/to/release-notes.md
+  --verify-tag --title 'NoType 2.1.1' --notes-file /path/to/release-notes.md
 ```
 
 发布后重新下载附件，核对 SHA256、包内版本、签名和启动情况。构建通过或签名有效不代表已完成真人麦克风与目标应用操作验收。
@@ -123,9 +123,9 @@ gh release create v2.1.0 \
 `packaging/arch/PKGBUILD` 从 tag 源码构建 Linux 版。推送 tag 后更新其中的 `pkgver` 和源码压缩包的 `sha256sums`，提交推送，再把它作为 Release 附件，触发 [homebrew-tap](https://github.com/ssdev-labs/homebrew-tap) 构建并加入 pacman 仓库 r12a：
 
 ```bash
-curl -fsSL https://github.com/yahuo/NoType/archive/refs/tags/v2.1.0.tar.gz | shasum -a 256
-gh release upload v2.1.0 packaging/arch/PKGBUILD --clobber
-gh workflow run publish-pacman.yml --repo ssdev-labs/homebrew-tap -f repo=yahuo/NoType -f tag=v2.1.0
+curl -fsSL https://github.com/yahuo/NoType/archive/refs/tags/v2.1.1.tar.gz | shasum -a 256
+gh release upload v2.1.1 packaging/arch/PKGBUILD --clobber
+gh workflow run publish-pacman.yml --repo ssdev-labs/homebrew-tap -f repo=yahuo/NoType -f tag=v2.1.1
 ```
 
 ## 5. 更新 Homebrew Cask
