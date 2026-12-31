@@ -566,7 +566,7 @@ func aiRewriteRequestUsesBalancedTerraProfile() throws {
 }
 
 @Test
-func aiTranslationRequestUsesFastLunaProfile() throws {
+func aiTranslationRequestUsesFastTerraProfile() throws {
     let credentials = CodexOAuthCredentials(
         accessToken: "access-token",
         chatGPTAccountID: nil,
@@ -585,7 +585,7 @@ func aiTranslationRequestUsesFastLunaProfile() throws {
     let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
     let reasoning = try #require(body["reasoning"] as? [String: Any])
 
-    #expect(body["model"] as? String == "gpt-6-luna")
+    #expect(body["model"] as? String == "gpt-6.1-terra")
     #expect(reasoning["effort"] as? String == "none")
 }
 
