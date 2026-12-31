@@ -28,7 +28,7 @@ use stream::{CodexResponseRequest, LineBuffer};
 
 pub const REWRITE_MODEL: &str = "gpt-6.1-terra";
 pub const REWRITE_REASONING_EFFORT: &str = "high";
-pub const TRANSLATION_MODEL: &str = "gpt-6-luna";
+pub const TRANSLATION_MODEL: &str = "gpt-6.1-terra";
 pub const TRANSLATION_REASONING_EFFORT: &str = "none";
 pub const CODEX_RESPONSES_URL: &str = "https://chatgpt.com/backend-api/codex/responses";
 // An HTTP/2 connection used within this window is assumed to still be pooled.
@@ -693,7 +693,7 @@ mod tests {
         assert_eq!(body["reasoning"]["effort"], "high");
         assert_eq!(
             (TRANSLATION_MODEL, TRANSLATION_REASONING_EFFORT),
-            ("gpt-6-luna", "none")
+            ("gpt-6.1-terra", "none")
         );
     }
 
